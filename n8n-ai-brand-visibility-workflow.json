@@ -1,0 +1,283 @@
+{
+  "name": "Weekly AI search visibility report (Apify + Slack)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Who is this for?\nMarketing, SEO and growth teams who want a weekly read on whether AI search names their brand, without checking each answer by hand.\n\n## What this workflow does\nEvery Monday it asks Claude (with web search) the questions your buyers would ask, then posts a Slack report: which prompts name you every time, only sometimes, or never, which competitors show up when you are missing, and which pages get cited.\n\n## How it works\n1. A schedule trigger starts the run.\n2. Settings holds your brand, competitors, prompts and repeats (1 to 5, default 3), the number of times each prompt is run.\n3. One HTTP call to the Apify Actor returns every check plus a per-prompt stability summary.\n4. A Code node writes the Slack message. If the run fails or comes back empty, it posts a warning instead of stopping.\n\n## Setup\n1. Create a Header Auth credential for your Apify token (Authorization: Bearer YOUR_TOKEN) and select it on Run Apify Actor.\n2. Replace the placeholders in Settings with your brand and 10 to 25 buyer prompts.\n3. Add your Slack credential and channel ID.\n4. Pricing per check: $0.06 hosted, $0.012 with your own Anthropic key (BYOK: add anthropicApiKey to the request body). Each repeat is a check.\n\nActor: https://apify.com/field_drifter/ai-search-brand-visibility-tracker",
+        "height": 740,
+        "width": 640,
+        "color": 7
+      },
+      "id": "s0-overview",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -780,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Schedule & Config\nRuns weekly. Edit **Settings**: brand, competitors, prompts and `repeats` (1 to 5).",
+        "height": 340,
+        "width": 400,
+        "color": 4
+      },
+      "id": "s1-config",
+      "name": "Section 1: Schedule and config",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 2. Run Apify Actor\nOne call, retried once after 5 s. A failure is passed on instead of stopping the run.",
+        "height": 340,
+        "width": 200,
+        "color": 5
+      },
+      "id": "s2-run",
+      "name": "Section 2: Run Apify Actor",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        400,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 3. Format Stability Report & Notify Slack\nBuilds the report, or a ⚠️ warning if the run failed or returned no rows. Set your channel ID.",
+        "height": 340,
+        "width": 420,
+        "color": 6
+      },
+      "id": "s3-report",
+      "name": "Section 3: Report and notify",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        620,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "n1-schedule",
+      "name": "Every Monday 8am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "brandName",
+              "value": "YourBrand",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "brandDomain",
+              "value": "yourbrand.com",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "competitors",
+              "value": "={{ ['Competitor One|competitor-one.com', 'Competitor Two|competitor-two.com'] }}",
+              "type": "array"
+            },
+            {
+              "id": "a4",
+              "name": "prompts",
+              "value": "={{ ['best tool for <your category> for a small team', 'alternatives to <your biggest competitor>', 'which <your category> tool do agencies recommend'] }}",
+              "type": "array"
+            },
+            {
+              "id": "a5",
+              "name": "engines",
+              "value": "={{ ['claude'] }}",
+              "type": "array"
+            },
+            {
+              "id": "a6",
+              "name": "country",
+              "value": "US",
+              "type": "string"
+            },
+            {
+              "id": "a7",
+              "name": "repeats",
+              "value": 3,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "n2-settings",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "notes": "Edit this node: your brand, competitors, buyer prompts, and repeats (1 to 5, how many times each prompt is run in the single Apify call)."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/field_drifter~ai-search-brand-visibility-tracker/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ brandName: $json.brandName, brandDomain: $json.brandDomain, competitors: $json.competitors, prompts: $json.prompts, engines: $json.engines, country: $json.country, repeats: Math.max(1, Math.min(5, Math.round(Number($json.repeats)) || 3)), includeSummaryReport: true, includeRawAnswers: false }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "n4-apify",
+      "name": "Run Apify Actor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Apify API token (Authorization: Bearer YOUR_APIFY_TOKEN)"
+        }
+      },
+      "notes": "One call: the Actor runs every prompt `repeats` times itself and returns the check rows plus a summary row with per-prompt stability. To use your own Anthropic key (lower price, required on a free Apify plan) add anthropicApiKey to the body above.",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// One Apify call returns the check rows (repeatIndex / totalRepeats on each) plus one summary row\n// whose promptStability lists, per prompt: runs, mentions, mentionRate, stability (always | sometimes | never)\n// and competitorsWhenMissing.\nconst settings = $('Settings').first().json;\nconst items = $input.all().map(i => i.json);\nconst rows = items.filter(r => r.recordType === 'check');\nconst summary = items.find(r => r.recordType === 'summary');\n// Error path: the HTTP node is set to continue on error, so a failed call arrives here as an item with an \"error\" field\n// (or the dataset is simply empty). Post a readable warning instead of throwing.\nif (!rows.length) {\n  const failed = items.find(r => r && r.error);\n  const e = failed ? failed.error : null;\n  const reason = e\n    ? (typeof e === 'string' ? e : [e.message, e.description].filter(Boolean).join(' - ') || JSON.stringify(e))\n    : (items.length ? 'the dataset has no check rows' : 'the dataset is empty');\n  return [{ json: { text: '\\u26A0\\uFE0F Apify run failed or returned no rows: ' + String(reason).slice(0, 300) + '. Open the Apify run log and check your token and credit.', failed: true, checks: 0 } }];\n}\n\n// Fallback if the summary row is missing (for example the report was skipped by a run cost limit): rebuild the same labels from the rows.\nconst stabilityOf = (mentions, runs) => mentions === 0 ? 'never' : mentions === runs ? 'always' : 'sometimes';\nconst stability = summary?.promptStability || Object.values(rows.reduce((acc, r) => {\n  const p = (acc[r.prompt] ||= { prompt: r.prompt, runs: 0, mentions: 0, rivals: {} });\n  p.runs++;\n  if (r.brandMentioned) p.mentions++;\n  else for (const c of r.competitorsMentioned || []) p.rivals[c.name] = (p.rivals[c.name] || 0) + 1;\n  return acc;\n}, {})).map(p => ({\n  prompt: p.prompt, runs: p.runs, mentions: p.mentions, mentionRate: Math.round(p.mentions / p.runs * 1000) / 10,\n  stability: stabilityOf(p.mentions, p.runs),\n  competitorsWhenMissing: Object.entries(p.rivals).sort((a, b) => b[1] - a[1]).map(([name, runs]) => ({ name, runs })),\n}));\n\nconst domains = {};\nconst comp = {};\nlet ownCited = 0, citations = 0;\nfor (const r of rows) {\n  for (const c of r.competitorsMentioned || []) comp[c.name] = (comp[c.name] || 0) + 1;\n  if (r.brandDomainCited) ownCited++;\n  for (const c of r.citations || []) {\n    citations++;\n    const d = (domains[c.domain] ||= { domain: c.domain, count: 0, url: c.url });\n    d.count++;\n  }\n}\nconst checks = rows.length;\nconst named = rows.filter(r => r.brandMentioned).length;\nconst repeats = rows[0].totalRepeats || 1;\nconst gaps = stability.filter(p => p.stability === 'never');\nconst flaky = stability.filter(p => p.stability === 'sometimes');\nconst steady = stability.filter(p => p.stability === 'always');\nconst rivals = p => p.competitorsWhenMissing.length ? p.competitorsWhenMissing.slice(0, 3).map(c => c.name + ' ' + c.runs + 'x').join(', ') : 'nobody tracked';\nconst topDomains = Object.values(domains).sort((a, b) => b.count - a.count).slice(0, 5);\nconst cost = (checks * 0.06 + (summary ? 0.10 : 0) + 0.005).toFixed(2); // hosted Claude list price (BYOK is $0.012 per check), report $0.10, start $0.005\n\nconst lines = [];\nlines.push('*AI visibility, week of ' + new Date().toISOString().slice(0, 10) + '*  (' + settings.brandName + ', ' + stability.length + ' prompts x ' + repeats + ' runs)');\nlines.push('Named in ' + named + ' of ' + checks + ' answers (' + Math.round(named / checks * 100) + '%). Always named on ' + steady.length + ' prompts, sometimes on ' + flaky.length + ', never on ' + gaps.length + '. Own domain cited in ' + ownCited + ' of ' + citations + ' citations.');\nif (gaps.length) lines.push('*Never named:*\\n' + gaps.map(p => '- ' + p.prompt + ' (instead: ' + rivals(p) + ')').join('\\n'));\nif (flaky.length) lines.push('*Named some of the time:*\\n' + flaky.map(p => '- ' + p.prompt + ' (' + p.mentions + '/' + p.runs + '; when missing: ' + rivals(p) + ')').join('\\n'));\nlines.push('*Most cited pages:*\\n' + topDomains.map(d => '- ' + d.domain + ' x' + d.count + '  ' + d.url).join('\\n'));\nlines.push('Rivals named: ' + Object.entries(comp).sort((a, b) => b[1] - a[1]).map(([n, c]) => n + ' ' + c).join(', '));\nlines.push('Cost this run: about $' + cost + ' (check fees' + (summary ? ' plus the summary report' : '') + ').');\n\nreturn [{ json: { text: lines.join('\\n\\n'), named, checks, ownCited, citations, gaps: gaps.map(p => p.prompt), flaky: flaky.map(p => p.prompt) } }];"
+      },
+      "id": "n5-summary",
+      "name": "Format weekly summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_CHANNEL_ID",
+          "mode": "id"
+        },
+        "messageType": "text",
+        "text": "={{ $json.text }}",
+        "otherOptions": {}
+      },
+      "id": "n6-slack",
+      "name": "Post to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        880,
+        0
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every Monday 8am": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Run Apify Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Apify Actor": {
+      "main": [
+        [
+          {
+            "node": "Format weekly summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format weekly summary": {
+      "main": [
+        [
+          {
+            "node": "Post to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}
