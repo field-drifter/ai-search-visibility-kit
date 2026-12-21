@@ -10,7 +10,7 @@ I ran 10 buyer-style prompts (for example "best all-in-one SEO tool for a small 
 
 - Ahrefs was named in 6 of 10 answers on the first run and 7 of 10 on the second. On 3 of the 10 prompts, whether it was named at all changed between the two runs.
 - Across both runs Ahrefs was named in 13 of 20 answers and ranked first in 9 of those. Semrush was named in 16 of 20 and ranked first 5 times.
-- The answers cited 195 pages. None of them was on ahrefs.com, semrush.com, moz.com, surferseo.com or screamingfrog.co.uk; they were third-party roundups and review sites. onelittleweb.com appeared in 11 of the 20 answers.
+- The answers cited 195 pages. 2 of 195 were on a tool's own site: surfer.ai, cited twice (once per run). ahrefs.com, semrush.com, moz.com and screamingfrog.co.uk had 0 citations. The rest were third-party roundups and review sites. onelittleweb.com appeared in 11 of the 20 answers.
 - The cited pages were steadier than the answers: 80 of the 97 unique URLs in the first run were cited again in the second.
 
 [benchmark-results.csv](./benchmark-results.csv) has one row per check (prompt, whether Ahrefs was named, each tool's position, every cited URL), so you can recount any number above.
