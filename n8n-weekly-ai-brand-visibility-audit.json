@@ -1,0 +1,528 @@
+{
+  "name": "Weekly AI brand visibility digest (Apify, Slack or email)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "### How it works\nEvery Monday at 8:00, or when you click **Execute workflow**, this asks Gemini and Claude the questions your buyers ask AI. It runs the AI Search Brand Visibility Tracker on Apify and builds a short digest: how often AI names your brand, your share of voice against competitors, prompts where you are never named, and the pages AI cites instead. The digest goes to Slack, or to email if you enable it.\n\n### Setup\n1. In Apify, copy your API token (Settings > API & Integrations). In n8n create a *Header Auth* credential: Name = Authorization, Value = Bearer YOUR_TOKEN. Select it on the three Apify nodes.\n2. Open **Settings** and replace the placeholder brand, domain, competitors and prompts. Leave demoMode on true for the first test: it returns labelled sample data and is never charged.\n3. Add your Slack credential and channel ID on **Post digest to Slack**, or enable **Send digest by email** with your SMTP credential.\n4. Click **Execute workflow** once, check the digest, then activate the workflow.\n\n### Customization\n- Engines: the default is gemini and claude, hosted on paid Apify plans. On a free plan, keep gemini only (3 free hosted checks a month) or add your own key. To add google_ai_overview, list it in engines; it runs Apify's Google AI Overviews Scraper on your account, which some Apify plans cannot start.\n- Change repeats (1 to 5), country and the spending cap in **Settings**.\n- If the run cannot start or fails, the digest is a short warning.",
+        "height": 860,
+        "width": 640,
+        "color": 1
+      },
+      "id": "s0-overview",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -780,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Schedule and settings\nRuns every Monday at 8:00, or when you click **Execute workflow** to test. Edit **Settings**: brand, domain, competitors, prompts, engines, repeats and the spending cap.",
+        "height": 470,
+        "width": 420,
+        "color": 7
+      },
+      "id": "s1-config",
+      "name": "Section 1: Schedule and settings",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Run and wait\nStarts the run, then checks every 40 seconds until it is done. If the run cannot start (for example a wrong token), or ends failed or aborted, the digest becomes a short warning.",
+        "height": 470,
+        "width": 1300,
+        "color": 7
+      },
+      "id": "s2-run",
+      "name": "Section 2: Run the Actor and wait",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        400,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Digest and delivery\nReads the summary record, builds the digest and posts it. Email is switched off by default; enable it if you prefer email.",
+        "height": 470,
+        "width": 460,
+        "color": 7
+      },
+      "id": "s3-notify",
+      "name": "Section 3: Digest and delivery",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1720,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "n1-schedule",
+      "name": "Every Monday 8am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -20,
+        -20
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "n0-manual",
+      "name": "When clicking Execute workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "brandName",
+              "value": "YourBrand",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "brandDomain",
+              "value": "yourbrand.com",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "competitors",
+              "value": "={{ [\"competitor1.com\", \"competitor2.com\"] }}",
+              "type": "array"
+            },
+            {
+              "id": "a4",
+              "name": "prompts",
+              "value": "={{ [\"best tool for <your category> for a small team\", \"alternatives to <your biggest competitor>\", \"which <your category> tool do agencies recommend\", \"is <your brand> worth it\", \"<your brand> vs <competitor>\"] }}",
+              "type": "array"
+            },
+            {
+              "id": "a5",
+              "name": "engines",
+              "value": "={{ [\"gemini\", \"claude\"] }}",
+              "type": "array"
+            },
+            {
+              "id": "a6",
+              "name": "repeats",
+              "value": 2,
+              "type": "number"
+            },
+            {
+              "id": "a7",
+              "name": "country",
+              "value": "US",
+              "type": "string"
+            },
+            {
+              "id": "a8",
+              "name": "maxChargeUsd",
+              "value": 2,
+              "type": "number"
+            },
+            {
+              "id": "a9",
+              "name": "runTimeoutSecs",
+              "value": 1800,
+              "type": "number"
+            },
+            {
+              "id": "a10",
+              "name": "demoMode",
+              "value": true,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "n2-settings",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        200,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/field_drifter~ai-search-brand-visibility-tracker/runs",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "timeout",
+              "value": "={{ $json.runTimeoutSecs }}"
+            },
+            {
+              "name": "maxTotalChargeUsd",
+              "value": "={{ $json.maxChargeUsd }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ brandName: $json.brandName, brandDomain: $json.brandDomain, competitors: $json.competitors, prompts: $json.prompts, engines: $json.engines, repeats: Math.max(1, Math.min(5, Math.round(Number($json.repeats)) || 2)), country: $json.country, includeSummaryReport: true, trackHistory: true, demoMode: $json.demoMode === true }) }}",
+        "options": {}
+      },
+      "id": "n3-start",
+      "name": "Start Apify run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        60
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c0",
+              "leftValue": "={{ Boolean($json.data && $json.data.id) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "n3b-started",
+      "name": "Run started?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        640,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 40,
+        "unit": "seconds"
+      },
+      "id": "n4-wait",
+      "name": "Wait 40 seconds",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        860,
+        60
+      ],
+      "webhookId": "6d1f2c1e-5a3b-4f0e-9a52-0c7b8e1d4a10"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.apify.com/v2/actor-runs/' + $('Start Apify run').first().json.data.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "n5-status",
+      "name": "Get run status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1080,
+        60
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ ['READY', 'RUNNING', 'TIMING-OUT', 'ABORTING'].includes(($json.data || {}).status) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "n6-if",
+      "name": "Still running?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1300,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.apify.com/v2/key-value-stores/' + $json.data.defaultKeyValueStoreId + '/records/OUTPUT' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "n7-summary",
+      "name": "Get summary record",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1520,
+        80
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Builds the weekly digest from the Actor's OUTPUT record (the summary row plus the signed report links).\nconst s = $('Settings').first().json;\nconst nodeJson = (name, which) => { try { const it = which === 'last' ? $(name).last() : $(name).first(); return (it && it.json) || {}; } catch (e) { return {}; } };\nconst start = nodeJson('Start Apify run', 'first');\nconst run = nodeJson('Get run status', 'last').data || {};\nconst o = $input.first().json || {};\nconst consoleUrl = 'https://console.apify.com/actors/runs/' + (run.id || '');\nconst esc = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst pct = (n) => (typeof n === 'number' ? n : 0) + '%';\nconst warn = (reason) => {\n  const text = ':warning: Weekly AI visibility check did not finish: ' + reason + ' Open the run in Apify: ' + consoleUrl;\n  return [{ json: { failed: true, subject: 'AI visibility check needs a look: ' + s.brandName, text, html: '<p>' + esc(text) + '</p>', reportUrl: consoleUrl } }];\n};\n// A started run returns { data: { id } }. A failed start (continueRegularOutput) returns an error item instead.\nconst startFailed = Boolean(start.error) || Boolean(start.data && !start.data.id);\nif (startFailed) {\n  const e = start.error;\n  const why = e ? (typeof e === 'string' ? e : (e.message || e.description || 'unknown error')) : (start.message || 'Apify did not return a run ID');\n  const text = ':warning: Weekly AI visibility check did not start: ' + why + '. Check the Apify API token credential on Start Apify run and the values in Settings.';\n  return [{ json: { failed: true, subject: 'AI visibility check needs a look: ' + s.brandName, text, html: '<p>' + esc(text) + '</p>', reportUrl: 'https://console.apify.com/actors' } }];\n}\nif (run.status && run.status !== 'SUCCEEDED') return warn('the run ended as ' + run.status + (run.statusMessage ? ' (' + run.statusMessage + ').' : '.'));\nif (o.error) return warn('the summary record could not be read (' + (typeof o.error === 'string' ? o.error : (o.error.message || 'unknown error')) + ').');\nif (o.recordType !== 'summary') return warn('the run finished without a summary report' + (o.summaryReport ? ': ' + o.summaryReport + '.' : '. This usually means the run hit the spending cap in Settings.'));\n\nconst ov = o.overall || {};\nconst rows = Array.isArray(o.headToHead) ? o.headToHead : [];\nconst stab = Array.isArray(o.promptStability) ? o.promptStability : [];\nconst never = stab.filter((p) => p.stability === 'never');\nconst pages = (Array.isArray(o.citationGaps) ? o.citationGaps : []).slice(0, 5);\nconst domains = (Array.isArray(o.topCitedDomains) ? o.topCitedDomains : []).slice(0, 5);\nconst reportUrl = o.auditReportUrl || ('https://console.apify.com/storage/key-value/' + (run.defaultKeyValueStoreId || ''));\nconst sample = o.isDemo ? 'SAMPLE DATA - ' : '';\nconst delta = o.diff && typeof o.diff.mentionRateDelta === 'number'\n  ? ' (' + (o.diff.mentionRateDelta === 0 ? 'unchanged vs ' : (o.diff.mentionRateDelta > 0 ? '+' : '') + o.diff.mentionRateDelta + ' points vs ') + String(o.diff.previousRunAt).slice(0, 10) + ')'\n  : ' (first tracked week, so no comparison yet)';\nconst week = new Date().toISOString().slice(0, 10);\nconst engines = (o.enginesChecked || []).join(', ');\n\nconst head = sample + 'AI search visibility for ' + o.brandName + ', week of ' + week;\nconst summaryLine = 'Named in ' + pct(ov.mentionRatePct) + ' of ' + o.totalChecks + ' AI answers' + delta + '. Share of voice ' + pct(ov.shareOfVoicePct) + '. Own domain cited in ' + pct(ov.citationRatePct) + ' of answers.';\nconst stabLine = 'Named on every run for ' + o.promptsAlwaysMentioned + ' prompts, on some runs for ' + o.promptsSometimesMentioned + ', never for ' + o.promptsNeverMentioned + ' (' + o.promptsChecked + ' prompts x ' + o.repeats + ' runs; ' + engines + ').';\nconst sovLines = rows.map((r) => r.brand + (r.isTarget ? ' (you)' : '') + ': ' + pct(r.shareOfVoicePct) + ' share of voice, named in ' + pct(r.mentionRatePct) + ' of answers');\nconst neverLines = never.slice(0, 3).map((p) => p.prompt + (p.competitorsWhenMissing && p.competitorsWhenMissing.length ? ' - instead: ' + p.competitorsWhenMissing.slice(0, 3).map((c) => c.name).join(', ') : ''));\nconst pageLines = pages.map((p) => p.url + ' (cited ' + p.timesCited + 'x)');\nconst domainLine = domains.map((d) => d.domain + ' ' + pct(d.citedInChecksPct)).join(', ');\n\nconst sl = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst text = [\n  '*' + sl(head) + '*',\n  sl(summaryLine) + '\\n' + sl(stabLine),\n  '*Share of voice vs competitors*\\n' + (sovLines.length ? sovLines.map((l) => '- ' + sl(l)).join('\\n') : '- No competitors were tracked'),\n  neverLines.length ? '*Prompts where you were never named*\\n' + neverLines.map((l) => '- ' + sl(l)).join('\\n') : '',\n  pageLines.length ? '*Pages AI cites most when it names a competitor*\\n' + pageLines.map((l) => '- ' + sl(l)).join('\\n') : '',\n  domainLine ? '*Most-cited sites:* ' + sl(domainLine) : '',\n  '<' + reportUrl + '|Open the full audit report>',\n].filter(Boolean).join('\\n\\n');\n\nconst li = (arr) => arr.length ? '<ul>' + arr.map((l) => '<li>' + esc(l) + '</li>').join('') + '</ul>' : '';\nconst html = [\n  '<h2>' + esc(head) + '</h2>',\n  '<p>' + esc(summaryLine) + '<br>' + esc(stabLine) + '</p>',\n  '<h3>Share of voice vs competitors</h3>' + (li(sovLines) || '<p>No competitors were tracked.</p>'),\n  neverLines.length ? '<h3>Prompts where you were never named</h3>' + li(neverLines) : '',\n  pageLines.length ? '<h3>Pages AI cites most when it names a competitor</h3>' + li(pageLines) : '',\n  domainLine ? '<p><b>Most-cited sites:</b> ' + esc(domainLine) + '</p>' : '',\n  '<p><a href=\"' + esc(reportUrl) + '\">Open the full audit report</a></p>',\n].filter(Boolean).join('\\n');\n\nreturn [{ json: { failed: false, subject: head, text, html, reportUrl, mentionRatePct: ov.mentionRatePct, shareOfVoicePct: ov.shareOfVoicePct } }];"
+      },
+      "id": "n8-format",
+      "name": "Build weekly digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ $json.text }}",
+        "otherOptions": {}
+      },
+      "id": "n9-slack",
+      "name": "Post digest to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1980,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "reports@example.com",
+        "toEmail": "you@example.com",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "html",
+        "html": "={{ $json.html }}",
+        "options": {}
+      },
+      "id": "n10-email",
+      "name": "Send digest by email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1980,
+        160
+      ],
+      "disabled": true
+    }
+  ],
+  "connections": {
+    "Every Monday 8am": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Start Apify run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Apify run": {
+      "main": [
+        [
+          {
+            "node": "Run started?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 40 seconds": {
+      "main": [
+        [
+          {
+            "node": "Get run status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get run status": {
+      "main": [
+        [
+          {
+            "node": "Still running?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Still running?": {
+      "main": [
+        [
+          {
+            "node": "Wait 40 seconds",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get summary record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get summary record": {
+      "main": [
+        [
+          {
+            "node": "Build weekly digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build weekly digest": {
+      "main": [
+        [
+          {
+            "node": "Post digest to Slack",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send digest by email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking Execute workflow": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run started?": {
+      "main": [
+        [
+          {
+            "node": "Wait 40 seconds",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build weekly digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}

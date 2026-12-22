@@ -1,6 +1,6 @@
 # Does AI search name your brand every time?
 
-Ask an AI search tool "best tool for a small team" twice and you can get two different shortlists. A brand that appears in one answer can be missing from the next, so one check is a thin basis for a decision. This repo has the numbers from a small test of that, and a weekly n8n workflow that repeats each question for you and posts the result to Slack.
+Ask an AI search tool "best tool for a small team" twice and you can get two different shortlists. A brand that appears in one answer can be missing from the next, so one check is a thin basis for a decision. This repo has the numbers from a small test of that, and a weekly n8n workflow that asks Gemini and Claude each of your questions several times and sends you a short digest in Slack or by email.
 
 ![Benchmark chart](./seo-tools-geo-benchmark-1600x900.png)
 
@@ -15,19 +15,51 @@ I ran 10 buyer-style prompts (for example "best all-in-one SEO tool for a small 
 
 [benchmark-results.csv](./benchmark-results.csv) has one row per check (prompt, whether Ahrefs was named, each tool's position, every cited URL), so you can recount any number above.
 
+## What the weekly digest looks like
+
+The checks run on the [AI Search Brand Visibility Tracker](https://apify.com/field_drifter/ai-search-brand-visibility-tracker) Actor on Apify. Each run writes an HTML audit report, and the workflow links to it from the digest.
+
+![Input setup for an audit run](./docs/media/audit-input-setup.png)
+
+![AUDIT_REPORT.html: headline metrics and share of voice](./docs/media/audit-report-summary.png)
+
+![AUDIT_REPORT.html: prompt-by-prompt results and citation gaps](./docs/media/audit-report-stability-and-gaps.png)
+
+To see ready-made checks before setting up your own, open one of these public example tasks:
+
+- [Check if Gemini and Claude recommend HubSpot or its competitors](https://apify.com/field_drifter/ai-search-brand-visibility-tracker/examples/check-if-gemini-and-claude-recommend-hubspot)
+- [Find which Notion alternatives Gemini and Claude recommend](https://apify.com/field_drifter/ai-search-brand-visibility-tracker/examples/notion-alternatives-recommended-by-ai)
+- [Compare Linear vs Jira in Gemini and Claude answers](https://apify.com/field_drifter/ai-search-brand-visibility-tracker/examples/linear-vs-jira-in-ai-answers)
+- [See if AI search recommends Stripe for online payments](https://apify.com/field_drifter/ai-search-brand-visibility-tracker/examples/stripe-payment-recommendations-in-ai-search)
+
 ## Running the same check on your brand
 
-The [n8n workflow](./n8n-ai-brand-visibility-workflow.json) runs every Monday and asks each of your prompts several times (`repeats`, 1 to 5, default 3). The Slack report lists which prompts name you every time, only sometimes or never, who is named instead when you are missing, and which pages get cited. If a run fails or comes back empty, it posts a warning instead of stopping silently.
+The [n8n workflow](./n8n-weekly-ai-brand-visibility-audit.json) runs every Monday at 8:00, or whenever you click **Execute workflow**. By default it asks Gemini and Claude your 5 prompts twice each (`repeats`, 1 to 5). The digest shows:
 
-Setup takes a few minutes: import the file (Import from File in the n8n menu), add an Apify token as a Header Auth credential named "Apify API token", put your brand, competitors and prompts in the Settings node, and add your Slack credential and channel ID. The checks run on the [AI Search Brand Visibility Tracker](https://apify.com/field_drifter/ai-search-brand-visibility-tracker) Actor on Apify.
+- how often AI names your brand, and the change since the previous week
+- your share of voice next to each competitor
+- for how many prompts you are named on every run, on some runs, or never
+- the pages AI cites most when it names a competitor instead
+- a link to the full `AUDIT_REPORT.html`
+
+If the run cannot start (for example a wrong token), or ends failed or aborted, the workflow sends a short warning instead of an empty digest. The Actor runs in the background while the workflow checks it every 40 seconds, so a long run does not hit the 300-second limit of a synchronous call.
+
+### Setup
+
+1. In n8n choose **Import from File** and pick `n8n-weekly-ai-brand-visibility-audit.json`.
+2. Create a **Header Auth** credential named "Apify API token": Name `Authorization`, Value `Bearer YOUR_APIFY_TOKEN`. Select it on **Start Apify run**, **Get run status** and **Get summary record**.
+3. Open **Settings** and replace the placeholder brand, domain, competitors and prompts. Leave `demoMode` on `true` for the first run: it returns labelled sample data and is never charged.
+4. On **Post digest to Slack**, add your Slack credential and replace `REPLACE_WITH_CHANNEL_ID` with your channel ID. Do this before the first run: n8n will not start the workflow while the Slack channel is still the placeholder. If you prefer email, disable the Slack node, then enable **Send digest by email** and add your SMTP credential and addresses.
+5. Click **Execute workflow**, check the digest, set `demoMode` to `false`, then activate the workflow.
+
+The workflow was imported and run in a fresh n8n 2.50.17 with the default demo settings: the import kept every node and connection unchanged, and the demo run produced the sample digest above.
 
 **What it costs** (Apify pay-per-event; current prices are on the Actor page):
 
-- Hosted Claude key: needs a paid Apify plan. On Starter it is $0.055 per check, plus $0.09 for the summary report and $0.005 start fee on each run. Each repeat counts as a check, so 10 prompts x 3 repeats is 30 checks, about $1.75 per weekly run.
-- Free Apify plan: preview the output with `demoMode: true` (sample data, never charged), or use your own AI key.
-- Your own key: $0.012 per check on Apify, plus the same per-run fees, plus whatever your AI provider charges for its API calls.
-- To use your own key without putting it in n8n, create an Apify Task for the Actor with the key saved as a secret input, then change the workflow URL to `/v2/actor-tasks/<taskId>/run-sync-get-dataset-items`.
-- Keep prompts x repeats at 60 or less per run: Apify's synchronous call stops after 300 seconds. The workflow does not retry automatically, so a timeout cannot start a second billed run.
+- Hosted Gemini and hosted Claude need a paid Apify plan. Each prompt, engine and repeat counts as one check, so the default 5 prompts x 2 engines x 2 repeats is 20 checks per weekly run, plus the summary report and the start fee.
+- Free Apify plan: preview the output with `demoMode: true`, or keep `gemini` only (3 free hosted checks a month) or use your own AI key.
+- The workflow caps spending per run at $2 (`maxChargeUsd` in Settings).
+- `google_ai_overview` can be added to `engines`, but it runs Apify's public Google AI Overviews Scraper on your account, and some Apify plans cannot start that scraper.
 
 ## If something does not work
 
