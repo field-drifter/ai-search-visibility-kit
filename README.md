@@ -61,6 +61,20 @@ The workflow was imported and run unchanged in a fresh n8n 2.50.17 with the defa
 - The workflow caps spending per run at $2 (`maxChargeUsd` in Settings).
 - `google_ai_overview` can be added to `engines`, but it runs Apify's public Google AI Overviews Scraper on your account, and some Apify plans cannot start that scraper.
 
+## Use with AI agents (MCP, Agent Skill & n8n AI Agent)
+
+AI agents can call the Actor directly without scraping the Store UI:
+
+- **Direct MCP URL (Claude, Cursor, ChatGPT):**
+  `https://mcp.apify.com?tools=field_drifter/ai-search-brand-visibility-tracker`
+  Authenticate with `Authorization: Bearer YOUR_APIFY_TOKEN` (or a prepaid token via [Apify AGI / x402](https://docs.apify.com/integrations/x402)).
+- **n8n AI Agent (MCP Client Tool node):**
+  1. Add an **MCP Client Tool** sub-node to your n8n **AI Agent** node.
+  2. Set the endpoint to `https://mcp.apify.com?tools=field_drifter/ai-search-brand-visibility-tracker`.
+  3. Choose **Bearer Auth** with your Apify API token.
+  The agent can then run on-demand brand audits (start with `demoMode: true` to test without charges).
+- **Machine-readable index & Agent Skill:** see [llms.txt](./llms.txt) for a compact input/output reference, or install [skills/ai-brand-visibility-audit/SKILL.md](./skills/ai-brand-visibility-audit/SKILL.md) in Cursor, Claude Code, or Codex.
+
 ## If something does not work
 
 Open a [GitHub issue](https://github.com/field-drifter/ai-search-visibility-kit/issues) with the Apify run ID (not your token or API keys) and what you expected to see. Questions about a number in the CSV are welcome there too.

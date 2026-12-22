@@ -1,0 +1,41 @@
+# AI Search Brand Visibility Kit (Field Drifter)
+
+> Benchmark dataset, weekly n8n audit workflow, and AI agent instructions for measuring whether AI search engines recommend a brand or its competitors.
+
+## Apify Actor
+- Actor ID: `field_drifter/ai-search-brand-visibility-tracker`
+- Store URL: https://apify.com/field_drifter/ai-search-brand-visibility-tracker
+- Direct MCP URL: `https://mcp.apify.com?tools=field_drifter/ai-search-brand-visibility-tracker`
+- Auth: Apify API token (`Authorization: Bearer YOUR_APIFY_TOKEN`) or prepaid token via Apify AGI (x402): https://docs.apify.com/integrations/x402
+- Permission level: `LIMITED_PERMISSIONS`
+- Pricing model: Pay-per-event (hosted Gemini from $0.03/check FREE / $0.02 GOLD; hosted Claude from $0.06/check FREE / $0.045 GOLD; BYOK or `google_ai_overview` from $0.012/check; Actor start $0.005). Free plan includes 3 hosted Gemini checks/month; `demoMode: true` is never charged.
+
+## Core Inputs (JSON)
+- `brandName` (string): Brand to track (e.g. "Stripe").
+- `brandDomain` (string, optional): Brand website domain (e.g. "stripe.com") for own-site citation detection.
+- `competitors` (string[], optional): Up to 20 competitors ("Name" or "Name|domain.com").
+- `prompts` (string[], optional): Up to 500 buyer questions. Batch multiple prompts in one run.
+- `category` (string, optional): Auto-generates 10 buyer prompts when `prompts` is omitted or left at defaults.
+- `engines` (string[], default `["gemini"]`): Any of `gemini`, `google_ai_overview`, `claude`, `openai`, `perplexity`.
+- `repeats` (integer 1-5, default 1): Repeat each prompt to measure answer stability (always / sometimes / never).
+- `country` (string, default "US"): Search localization code (19 supported locales).
+- `includeSummaryReport` (boolean, default true): Writes aggregate summary to `OUTPUT`, `AUDIT_REPORT.html`, and `CITATION_GAPS.csv`.
+- `demoMode` (boolean, default false): Returns labelled sample data with zero API calls and zero cost.
+
+## Core Outputs
+- Dataset items: One row per `prompt x engine x repeat` with `brandMentioned`, `brandRank`, `brandDomainCited`, `sentiment`, `visibilityScore` (0-100), `competitorsMentioned`, and `citations`.
+- Key-Value Store `OUTPUT`: Aggregate summary JSON (`overall.shareOfVoicePct`, `overall.mentionRatePct`, `overall.citationRatePct`, `overall.averageRank`, `overall.averageVisibilityScore`, `citationGaps`, `citationShare`, `diff`).
+- Key-Value Store `AUDIT_REPORT.html`: Self-contained HTML client audit report.
+- Key-Value Store `CITATION_GAPS.csv`: Cited pages that mention competitors but not the tracked brand.
+
+## Files in This Repository
+- [README.md](./README.md): Benchmark findings, n8n setup, and AI agent instructions.
+- [skills/ai-brand-visibility-audit/SKILL.md](./skills/ai-brand-visibility-audit/SKILL.md): Reusable Agent Skill for running AI search visibility audits via MCP or Apify API.
+- [n8n-weekly-ai-brand-visibility-audit.json](./n8n-weekly-ai-brand-visibility-audit.json): Weekly n8n workflow (Gemini + Claude digest to Slack or email).
+- [benchmark-results.csv](./benchmark-results.csv): Raw 20-check SEO tools benchmark dataset.
+
+## Public Example Tasks
+- HubSpot vs CRM competitors: https://apify.com/field_drifter/ai-search-brand-visibility-tracker/examples/check-if-gemini-and-claude-recommend-hubspot
+- Notion alternatives: https://apify.com/field_drifter/ai-search-brand-visibility-tracker/examples/notion-alternatives-recommended-by-ai
+- Linear vs Jira: https://apify.com/field_drifter/ai-search-brand-visibility-tracker/examples/linear-vs-jira-in-ai-answers
+- Stripe payment recommendations: https://apify.com/field_drifter/ai-search-brand-visibility-tracker/examples/stripe-payment-recommendations-in-ai-search
