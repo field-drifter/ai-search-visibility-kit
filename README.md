@@ -49,10 +49,10 @@ If the run cannot start (for example a wrong token), or ends failed or aborted, 
 1. In n8n choose **Import from File** and pick `n8n-weekly-ai-brand-visibility-audit.json`.
 2. Create a **Header Auth** credential named "Apify API token": Name `Authorization`, Value `Bearer YOUR_APIFY_TOKEN`. Select it on **Start Apify run**, **Get run status** and **Get summary record**.
 3. Open **Settings** and replace the placeholder brand, domain, competitors and prompts. Leave `demoMode` on `true` for the first run: it returns labelled sample data and is never charged.
-4. On **Post digest to Slack**, add your Slack credential and replace `REPLACE_WITH_CHANNEL_ID` with your channel ID. Do this before the first run: n8n will not start the workflow while the Slack channel is still the placeholder. If you prefer email, disable the Slack node, then enable **Send digest by email** and add your SMTP credential and addresses.
+4. On **Post digest to Slack**, add your Slack credential and replace `#your-channel` with the name of your channel. The Slack node needs its credential before the workflow can post. If you prefer email, disable the Slack node, then enable **Send digest by email** and add your SMTP credential and addresses.
 5. Click **Execute workflow**, check the digest, set `demoMode` to `false`, then activate the workflow.
 
-The workflow was imported and run in a fresh n8n 2.50.17 with the default demo settings: the import kept every node and connection unchanged, and the demo run produced the sample digest above.
+The workflow was imported and run unchanged in a fresh n8n 2.50.17 with the default demo settings: the import kept every node and connection unchanged, and it started without the earlier Slack channel placeholder error. With an Apify credential added and the Slack node turned off, the demo run produced the sample digest above. Posting to Slack and sending email were not tested, because both need your own credentials.
 
 **What it costs** (Apify pay-per-event; current prices are on the Actor page):
 

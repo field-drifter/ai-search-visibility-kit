@@ -353,8 +353,8 @@
         "select": "channel",
         "channelId": {
           "__rl": true,
-          "value": "REPLACE_WITH_CHANNEL_ID",
-          "mode": "id"
+          "value": "#your-channel",
+          "mode": "name"
         },
         "text": "={{ $json.text }}",
         "otherOptions": {}
