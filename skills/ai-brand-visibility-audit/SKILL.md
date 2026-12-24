@@ -50,12 +50,13 @@ Batch all buyer prompts into one `prompts` array (one Actor run instead of one c
 ### Rules for Cost-Safe Runs
 
 1. **Test first with `demoMode: true`**: returns labelled sample data without calling any AI engine and is never charged.
-2. **Default engine needs no API key**: `engines: ["gemini"]` works with the hosted key (3 free checks/month on Free Apify plans; full capacity on paid plans).
-3. **Engine requirements**:
-   - `gemini`: Hosted key included (or pass `geminiApiKey` for BYOK rate).
-   - `claude`: Hosted key on paid Apify plans (or pass `anthropicApiKey` on any plan).
-   - `google_ai_overview`: Calls Apify's public Google AI Overviews Scraper on your account (requires an Apify plan that can start that scraper).
-   - `openai` and `perplexity`: Require `openaiApiKey` / `perplexityApiKey`.
+2. **Default engine needs no API key**: `engines: ["gemini"]` works with the hosted key (10 lifetime free checks on Free Apify plans, max 5 per run, no monthly refill; full capacity on paid plans).
+3. **Engine requirements & pricing**:
+   - `gemini`: Hosted key included on all plans (10 lifetime free checks on Free plans, max 5/run; $0.08/check on paid plans, Bronze $0.075, Silver/Gold+ $0.070), or pass `geminiApiKey` for the BYOK rate ($0.012/check Free, $0.011 Bronze, $0.010 Silver, $0.009 Gold+).
+   - `openai` (ChatGPT) and `claude`: Hosted keys included on paid Apify plans ($0.08/check, Bronze $0.075, Silver/Gold+ $0.070), or pass `openaiApiKey` / `anthropicApiKey` on any plan for the BYOK rate.
+   - `google_ai_overview`: Calls Apify's public Google AI Overviews Scraper on your account (requires an Apify plan that can start that scraper; billed at the BYOK rate plus the scraper's own fee).
+   - `perplexity`: Requires `perplexityApiKey` (BYOK rate).
+   - Actor start is $0.005; summary report, `AUDIT_REPORT.html`, and `CITATION_GAPS.csv` are included free.
 4. **Prompt auto-generation**: Omit `prompts` and pass `category` (e.g. `"CRM for small businesses"`) to auto-generate 10 buyer prompts at no extra fee.
 5. **Total check math**: `checks = prompts.length * engines.length * repeats`. Set `repeats: 2` or `3` when measuring answer stability.
 

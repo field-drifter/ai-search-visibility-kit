@@ -56,8 +56,8 @@ The workflow was imported and run unchanged in a fresh n8n 2.50.17 with the defa
 
 **What it costs** (Apify pay-per-event; current prices are on the Actor page):
 
-- Hosted Gemini and hosted Claude need a paid Apify plan. Each prompt, engine and repeat counts as one check, so the default 5 prompts x 2 engines x 2 repeats is 20 checks per weekly run, plus the summary report and the start fee.
-- Free Apify plan: preview the output with `demoMode: true`, or keep `gemini` only (3 free hosted checks a month) or use your own AI key.
+- Hosted Gemini, Hosted ChatGPT (`openai`), and Hosted Claude (`claude`) are $0.08/check (Bronze $0.075, Silver/Gold+ $0.070), plus the $0.005 Actor start fee. Summary report, `AUDIT_REPORT.html`, and `CITATION_GAPS.csv` are included free. Each prompt, engine and repeat counts as one check, so the default 5 prompts x 2 engines x 2 repeats is 20 checks per weekly run.
+- Free Apify plan: 10 lifetime free hosted Gemini checks (max 5 per run, no monthly refill, no API key needed). Hosted ChatGPT and hosted Claude require a paid Apify plan, or you can bring your own API key for any engine at the BYOK rate ($0.012/check Free, $0.011 Bronze, $0.010 Silver, $0.009 Gold+). You can also preview with `demoMode: true` at zero cost.
 - The workflow caps spending per run at $2 (`maxChargeUsd` in Settings).
 - `google_ai_overview` can be added to `engines`, but it runs Apify's public Google AI Overviews Scraper on your account, and some Apify plans cannot start that scraper.
 

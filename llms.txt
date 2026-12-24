@@ -8,7 +8,7 @@
 - Direct MCP URL: `https://mcp.apify.com?tools=field_drifter/ai-search-brand-visibility-tracker`
 - Auth: Apify API token (`Authorization: Bearer YOUR_APIFY_TOKEN`) or prepaid token via Apify AGI (x402): https://docs.apify.com/integrations/x402
 - Permission level: `LIMITED_PERMISSIONS`
-- Pricing model: Pay-per-event (hosted Gemini from $0.03/check FREE / $0.02 GOLD; hosted Claude from $0.06/check FREE / $0.045 GOLD; BYOK or `google_ai_overview` from $0.012/check; Actor start $0.005). Free plan includes 3 hosted Gemini checks/month; `demoMode: true` is never charged.
+- Pricing model: Pay-per-event. Hosted Gemini, Hosted ChatGPT (`openai`), and Hosted Claude (`claude`) are $0.08/check (Bronze $0.075, Silver/Gold+ $0.070). BYOK (your own API key for any engine) or `google_ai_overview` is $0.012/check (Bronze $0.011, Silver $0.010, Gold+ $0.009). Actor start is $0.005. Free Apify plans include 10 lifetime free hosted Gemini checks (max 5 per run, no monthly refill, no API key needed); hosted ChatGPT and hosted Claude require a paid Apify plan. Summary report, `AUDIT_REPORT.html`, and `CITATION_GAPS.csv` are included free. `demoMode: true` is never charged.
 
 ## Core Inputs (JSON)
 - `brandName` (string): Brand to track (e.g. "Stripe").
